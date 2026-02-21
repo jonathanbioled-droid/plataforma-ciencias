@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Plataforma Ciências da Natureza</title>
+<style>
+body{
+font-family:Arial, sans-serif;
+margin:0;
+background:#eef3f7;
+}
+header{
+background:#2c7a7b;
+color:white;
+padding:15px;
+text-align:center;
+font-size:22px;
+}
+.container{
+max-width:900px;
+margin:20px auto;
+padding:15px;
+}
+.card{
+background:white;
+padding:15px;
+margin-bottom:15px;
+border-radius:10px;
+box-shadow:0 2px 5px rgba(0,0,0,0.1);
+}
+input, select, textarea, button{
+width:100%;
+margin-top:8px;
+padding:10px;
+border-radius:6px;
+border:1px solid #ccc;
+font-size:15px;
+}
+button{
+background:#2c7a7b;
+color:white;
+border:none;
+cursor:pointer;
+}
+button:hover{
+background:#256b6c;
+}
+.item{
+border-top:1px solid #ddd;
+padding-top:10px;
+margin-top:10px;
+}
+.tag{
+display:inline-block;
+background:#d1ecf1;
+padding:3px 8px;
+border-radius:5px;
+font-size:12px;
+margin-bottom:5px;
+}
+img, iframe{
+max-width:100%;
+margin-top:10px;
+border-radius:6px;
+}
+.delete{
+background:#c0392b;
+margin-top:8px;
+}
+</style>
+</head>
+<body>
+
+<header>Plataforma de Conteúdos — Ciências da Natureza</header>
+
+<div class="container">
+
+<div class="card">
+<h3>Adicionar conteúdo</h3>
+
+<label>Título</label>
+<input id="titulo">
+
+<label>Tipo</label>
+<select id="tipo">
+<option>Texto</option>
+<option>Link</option>
+<option>Imagem</option>
+<option>Vídeo</option>
+</select>
+
+<label>Categoria</label>
+<select id="categoria">
+<option>Biologia</option>
+<option>Química</option>
+<option>Física</option>
+<option>Meio Ambiente</option>
+<option>Geral</option>
+</select>
+
+<label>Conteúdo / URL</label>
+<textarea id="conteudo"></textarea>
+
+<button onclick="adicionar()">Salvar</button>
+</div>
+
+<div class="card">
+<h3>Materiais Salvos</h3>
+<div id="lista"></div>
+</div>
+
+</div>
+
+<script>
+function salvarDados(dados){
+localStorage.setItem("plataformaCiencias", JSON.stringify(dados));
+}
+
+function carregarDados(){
+return JSON.parse(localStorage.getItem("plataformaCiencias")||"[]");
+}
+
+function adicionar(){
+let titulo=document.getElementById("titulo").value;
+let tipo=document.getElementById("tipo").value;
+let categoria=document.getElementById("categoria").value;
+let conteudo=document.getElementById("conteudo").value;
+
+if(!titulo || !conteudo){
+alert("Preencha todos os campos");
+return;
+}
+
+let dados=carregarDados();
+
+dados.unshift({titulo,tipo,categoria,conteudo});
+
+salvarDados(dados);
+mostrar();
+
+document.getElementById("titulo").value="";
+document.getElementById("conteudo").value="";
+}
+
+function excluir(i){
+let dados=carregarDados();
+dados.splice(i,1);
+salvarDados(dados);
+mostrar();
+}
+
+function mostrar(){
+let dados=carregarDados();
+let html="";
+
+dados.forEach((item,i)=>{
+html+=`<div class="item">
+<div class="tag">${item.categoria}</div>
+<h4>${item.titulo}</h4>`;
+
+if(item.tipo==="Texto"){
+html+=`<p>${item.conteudo}</p>`;
+}
+
+if(item.tipo==="Link"){
+html+=`<a href="${item.conteudo}" target="_blank">${item.conteudo}</a>`;
+}
+
+if(item.tipo==="Imagem"){
+html+=`<img src="${item.conteudo}">`;
+}
+
+if(item.tipo==="Vídeo"){
+html+=`<iframe height="300" src="${item.conteudo}" frameborder="0" allowfullscreen></iframe>`;
+}
+
+html+=`<button class="delete" onclick="excluir(${i})">Excluir</button></div>`;
+});
+
+document.getElementById("lista").innerHTML=html || "Nenhum material ainda.";
+}
+
+mostrar();
+</script>
+
+</body>
+</html>
